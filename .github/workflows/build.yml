@@ -33,7 +33,41 @@ jobs:
         run: echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1"
 
       - name: Build APK debug
-        run: gradle assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace --continue 2>&1 | tee build.log
+
+      - name: Diagnosa error
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "=== INFO ==="
+            echo "commit: $GITHUB_SHA"
+            grep -h versionName app/build.gradle.kts || echo "app/build.gradle.kts tidak ada"
+            echo "zip di root: $(ls *.zip 2>/dev/null | tr '\n' ' ')"
+            echo
+            if [ -f build.log ]; then
+              echo "=== BARIS ERROR ==="
+              grep -nE '^e: |error:|ERROR:|FAILED|Unresolved reference' build.log | head -60
+              echo
+              echo "=== WHAT WENT WRONG ==="
+              grep -A12 'What went wrong' build.log | head -60
+            else
+              echo "Gagal sebelum Gradle jalan. Lihat langkah yang bertanda silang."
+            fi
+          } > diagnosa.txt
+          { echo '```'; cat diagnosa.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat diagnosa.txt
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: DbxComp-log-error
+          path: |
+            diagnosa.txt
+            build.log
 
       - uses: actions/upload-artifact@v4
         with:
