@@ -2856,10 +2856,6 @@ class MainActivity : Activity() {
             ) continue
             setters[id]?.invoke(vals[id])
         }
-        siarPkg = p.siarPkg; siarLabel = p.siarLabel
-        prefs.edit().putString("siar_pkg", siarPkg).putString("siar_label", siarLabel).apply()
-        updateSiarLabel()
-        SubMasterBridge.restartIfRunning(this)
         saveCurrentToStrip()
         updateStripButtons()
         refreshSummary()
@@ -2888,6 +2884,10 @@ class MainActivity : Activity() {
             applySourceUi()
             ensureActiveStrip()
         }
+        siarPkg = p.siarPkg; siarLabel = p.siarLabel
+        prefs.edit().putString("siar_pkg", siarPkg).putString("siar_label", siarLabel).apply()
+        updateSiarLabel()
+        SubMasterBridge.restartIfRunning(this)
         saveCurrentToStrip()
         updateStripButtons()
         refreshSummary()
